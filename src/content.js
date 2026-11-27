@@ -7,6 +7,14 @@ export const profile = {
   linkedin: 'https://www.linkedin.com/in/yassine-ben-azizi/',
 };
 
+// The Projects page pulls public repositories from this GitHub account live.
+// Entries below are curated overrides matched by repository URL: they supply
+// better names, descriptions, and categories, and act as the offline fallback.
+// Curated repositories under other owners (e.g. organisations) are fetched live too.
+export const githubUser = 'TheRealSumpark';
+// Repository names to keep off the Projects page. Forks are already excluded.
+export const hiddenRepos = [];
+
 export const projects = [
   {
     name: 'E-Portfolio', category: 'Creative development', tag: 'Three.js',

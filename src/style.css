@@ -99,6 +99,22 @@ main.is-travelling { visibility: hidden; pointer-events: none; }
 .tags { display: flex; gap: 8px; flex-wrap: wrap; }
 .tags span { font-size: 10px; color: #cfb6dd; padding: 3px 10px; border: 1px solid var(--line); border-radius: 20px; }
 .project-arrow { font-size: 20px; color: var(--accent); }
+.projects-status { display: flex; align-items: center; gap: 10px; margin: -22px 0 22px; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.status-dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); animation: status-pulse 1.6s ease-in-out infinite; }
+.projects-status[data-source="live"] .status-dot, .projects-status[data-source="cached"] .status-dot { background: #a8e6c1; box-shadow: 0 0 10px #a8e6c180; animation: none; }
+.projects-status[data-source="fallback"] .status-dot { background: #e0bc86; box-shadow: 0 0 10px #e0bc8680; animation: none; }
+@keyframes status-pulse { 50% { opacity: .35; } }
+.card-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; justify-content: flex-end; }
+.project-meta { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.project-card.skeleton { pointer-events: none; gap: 12px; }
+.project-card.skeleton:hover { transform: none; border-color: var(--line); }
+.skeleton-line { display: block; height: 12px; width: 100%; max-width: 520px; border-radius: 6px; background: linear-gradient(90deg, #d9afed14, #d9afed2e, #d9afed14); background-size: 200% 100%; animation: skeleton-shimmer 1.4s linear infinite; }
+.skeleton-line.short { width: 32%; height: 9px; margin-bottom: 14px; }
+.skeleton-line.title { width: 48%; height: 20px; }
+.skeleton-line.medium { width: 70%; }
+@keyframes skeleton-shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .status-dot, .skeleton-line { animation: none; } }
+@media (max-width: 640px) { .card-bottom { flex-direction: column; align-items: flex-start; } .card-actions { justify-content: flex-start; } .projects-status { letter-spacing: .1em; } }
 .section-link { margin-top: 26px; }
 .section-bar { display: flex; justify-content: space-between; gap: 16px; align-items: center; padding-bottom: 17px; border-bottom: 1px solid var(--line); margin-bottom: 25px; }
 .section-bar h2 { font-size: 17px; }
