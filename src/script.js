@@ -92,7 +92,7 @@ document.querySelectorAll('[data-profile]').forEach(element => {
 document.querySelector('#year').textContent = new Date().getFullYear();
 renderProjects();
 renderCertifications(certifications);
-initCV(profile);
+initCV(profile, document, certifications);
 initSound();
 const scene = initScene(document.querySelector('#canvasContainer'));
 let currentRoute;

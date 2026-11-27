@@ -1,6 +1,19 @@
 import { cvContent } from './cv-content.mjs';
+import { safeUrl } from './credential-utils.mjs';
 
-export function initCV(profile, root = document) {
+// "Certified Penetration Testing Specialist (CPTS)" -> { code: 'CPTS', title: 'Certified …' }
+function splitCertificationName(name) {
+  const match = /^(.*?)\s*\(([^)]+)\)\s*$/.exec(name);
+  return match ? { title: match[1], code: match[2] } : { title: name, code: '' };
+}
+
+function formatMonth(value, language) {
+  const date = new Date(`${value}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat(language, { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(date);
+}
+
+export function initCV(profile, root = document, certifications = []) {
   const page = root.querySelector('#cv');
   const content = root.querySelector('#cv-content');
   const toggle = root.querySelector('#cv-language-toggle');
@@ -58,8 +71,11 @@ export function initCV(profile, root = document) {
       name,
       element('p', 'cv-role', copy.role),
       element('p', 'cv-summary', copy.profile),
-      contacts,
     );
+    const expertise = element('ul', 'cv-expertise');
+    expertise.setAttribute('aria-label', copy.sections.technologies);
+    copy.expertise.forEach(text => expertise.append(element('li', '', text)));
+    header.append(expertise, contacts);
 
     const layout = element('div', 'cv-layout');
     const main = element('div', 'cv-main');
@@ -68,9 +84,14 @@ export function initCV(profile, root = document) {
     const job = element('div', 'cv-entry');
     const jobHeading = element('div', 'cv-entry-heading');
     jobHeading.append(element('h4', '', copy.job.role), element('p', 'cv-date', copy.job.dates));
-    const highlights = element('ul', 'cv-highlights');
-    copy.job.highlights.forEach(text => highlights.append(element('li', '', text)));
-    job.append(jobHeading, element('p', 'cv-employer', `${copy.job.company} · ${copy.job.location}`), highlights);
+    job.append(jobHeading, element('p', 'cv-employer', `${copy.job.company} · ${copy.job.location}`));
+    copy.job.groups.forEach(group => {
+      const block = element('div', 'cv-group');
+      const highlights = element('ul', 'cv-highlights');
+      group.highlights.forEach(text => highlights.append(element('li', '', text)));
+      block.append(element('h5', '', group.title), highlights);
+      job.append(block);
+    });
     experience.append(job);
 
     const education = section('education', copy.sections.education);
@@ -82,6 +103,27 @@ export function initCV(profile, root = document) {
       education.append(entry);
     });
     main.append(experience, education);
+
+    const credentials = section('certifications', copy.sections.certifications);
+    const credentialList = element('ul', 'cv-certifications');
+    certifications.forEach(item => {
+      const { title, code } = splitCertificationName(item.name);
+      const entry = element('li', 'cv-certification');
+      const heading = element('div', 'cv-certification-heading');
+      heading.append(element('h4', '', code ? `${item.issuer === 'Hack The Box' ? 'HTB ' : ''}${code}` : title));
+      const verifyUrl = safeUrl(item.verificationUrl, 'https://example.invalid/');
+      if (verifyUrl) {
+        const verify = link(`${copy.verify} ↗`, verifyUrl, true);
+        verify.className = 'cv-verify';
+        verify.setAttribute('aria-label', copy.verifyLabel(code || title));
+        heading.append(verify);
+      }
+      entry.append(heading);
+      if (code) entry.append(element('p', 'cv-certification-name', title));
+      entry.append(element('p', 'cv-date', [item.issuer, formatMonth(item.issued, language)].filter(Boolean).join(' · ')));
+      credentialList.append(entry);
+    });
+    credentials.append(credentialList);
 
     const skills = section('technologies', copy.sections.technologies);
     const groups = element('dl', 'cv-skills');
@@ -96,6 +138,7 @@ export function initCV(profile, root = document) {
     const languageList = element('ul', 'cv-languages');
     copy.languages.forEach(text => languageList.append(element('li', '', text)));
     languages.append(languageList);
+    if (certifications.length) sidebar.append(credentials);
     sidebar.append(skills, languages);
     layout.append(main, sidebar);
     content.replaceChildren(header, layout);

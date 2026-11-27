@@ -128,3 +128,24 @@ test('CV waits for planet arrival and a stale arrival cannot reveal it', () => {
   callbacks[2]();
   assert.deepEqual(revealed, ['cv', 'contact']);
 });
+
+test('CV lists certifications with safe verification links and grouped experience in both languages', () => {
+  const root = fixture();
+  const certifications = [
+    { name: 'Certified Penetration Testing Specialist (CPTS)', issuer: 'Hack The Box', issued: '2026-04-20', verificationUrl: 'https://profile.hackthebox.com/x/HTBCERT-1' },
+    { name: 'Certified Web Exploitation Specialist (CWES)', issuer: 'Hack The Box', issued: '2026-02-02', verificationUrl: 'javascript:alert(1)' },
+  ];
+  initCV(profile, root, certifications);
+  const content = root.querySelector('#cv-content');
+  assert.match(content.textContent, /HTB CPTS/);
+  assert.match(content.textContent, /Certified Penetration Testing Specialist/);
+  assert.match(content.textContent, /3\+ years/);
+  assert.match(content.textContent, /Offensive security/);
+  const verifyLinks = descendants(content).filter(node => node.className === 'cv-verify');
+  assert.equal(verifyLinks.length, 1, 'unsafe verification URLs are dropped');
+  assert.equal(verifyLinks[0].rel, 'noopener noreferrer');
+  root.querySelector('#cv-language-toggle').click();
+  assert.match(content.textContent, /Vérifier/);
+  assert.match(content.textContent, /Sécurité offensive/);
+  assert.doesNotMatch(content.textContent, /Offensive security/);
+});
